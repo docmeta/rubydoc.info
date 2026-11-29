@@ -30,6 +30,43 @@ Capybara.configure do |config|
   config.default_selector = :css
 end
 
+# Capybara 3.40 clears storage between system specs by sending the CDP
+# command Storage.clearDataForOrigin with origin "*", which current Chrome
+# rejects as an invalid URL, erroring every system spec in its after hook.
+# Rewrite the wildcard to the app's own origin, the only origin under test.
+module ChromeStorageClearFix
+  def reset!
+    @storage_clear_origin = current_origin if instance_variable_get(:@browser)
+    super
+  end
+
+  def execute_cdp(cmd, params = {})
+    if cmd == "Storage.clearDataForOrigin" && params[:origin] == "*"
+      params = params.merge(origin: @storage_clear_origin || session_origin)
+    end
+    super
+  end
+
+  private
+
+  def current_origin
+    url = URI.parse(current_url.to_s)
+    "#{url.scheme}://#{url.host}:#{url.port}" if url.scheme && url.host
+  rescue URI::InvalidURIError
+    nil
+  end
+
+  def session_origin
+    server = Capybara.current_session&.server
+    server.base_url if server
+  rescue StandardError
+    nil
+  end
+end
+
+require "capybara/selenium/driver"
+Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeStorageClearFix)
+
 # Ensures that the test database schema matches the current schema file.
 # If there are pending migrations it will invoke `db:test:prepare` to
 # recreate the test database by loading the schema.
