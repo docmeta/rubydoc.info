@@ -46,9 +46,9 @@ class YARDController < ApplicationController
     when "featured", "stdlib"
       false
     when "gems"
-      Rubydoc.config.whitelisted_gems&.include?(library_version.name) || false
+      !Rubydoc.config.libraries.whitelisted_gems.include?(library_version.name)
     when "github"
-      Rubydoc.config.whitelisted_projects&.include?(library_version.name) || false
+      !Rubydoc.config.libraries.whitelisted_projects.include?(library_version.name)
     else
       true
     end

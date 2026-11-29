@@ -79,6 +79,19 @@ class GenerateDocsJob < ApplicationJob
       title: "Generating #{library_version} (#{library_version.source})"
   ensure
     sh "docker rm -f #{container}", raise_error: false
+    remove_escaping_symlinks
+  end
+
+  # The docparse container runs publisher code with /build writable; anything
+  # it leaves behind is later read by the web process outside the container.
+  def remove_escaping_symlinks
+    root = File.realpath(library_version.source_path)
+    Dir.glob(File.join(root, "**", "*"), File::FNM_DOTMATCH).each do |path|
+      next unless File.symlink?(path)
+      target = File.expand_path(File.readlink(path), File.dirname(path))
+      File.delete(path) unless target.start_with?(root + File::SEPARATOR)
+    end
+  rescue Errno::ENOENT
   end
 
   def clear_cache

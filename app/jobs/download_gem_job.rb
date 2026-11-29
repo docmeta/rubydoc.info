@@ -34,8 +34,13 @@ class DownloadGemJob < ApplicationJob
       if pkg.full_name == "data.tar.gz"
         Zlib::GzipReader.wrap(pkg) do |gzio|
           tar = Gem::Package::TarReader.new(gzio)
+          root = File.expand_path(library_version.source_path)
           tar.each do |entry|
-            file = File.join(library_version.source_path, entry.full_name)
+            file = File.expand_path(entry.full_name, root)
+            unless entry.file? && file.start_with?(root + File::SEPARATOR)
+              logger.warn "Skipping gem entry #{entry.full_name.inspect} (not a regular file inside #{root})"
+              next
+            end
             FileUtils.mkdir_p(File.dirname(file))
             File.open(file, "wb") do |out|
               out.write(entry.read)
