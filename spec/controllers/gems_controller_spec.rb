@@ -30,6 +30,26 @@ RSpec.describe GemsController, type: :controller do
       end
     end
 
+    context "with a search query" do
+      before do
+        create(:gem, name: 'rails', versions: [ '8.0.0' ])
+        create(:gem, name: 'rails-html-sanitizer', versions: [ '1.6.0' ])
+        create(:gem, name: 'surrealist', versions: [ '2.0.0' ])
+      end
+
+      it "searches gems of every letter, not only the default letter" do
+        get :index, params: { q: 'rails' }
+        expect(assigns(:exact_match).name).to eq('rails')
+        expect(assigns(:collection).map(&:name)).to contain_exactly('rails-html-sanitizer')
+        expect(assigns(:letter)).to be_nil
+      end
+
+      it "finds gems that do not start with A" do
+        get :index, params: { q: 'surrealist' }
+        expect(assigns(:exact_match).name).to eq('surrealist')
+      end
+    end
+
     context "with pagination" do
       before do
         30.times { |i| create(:gem, name: "gem#{i}") }
