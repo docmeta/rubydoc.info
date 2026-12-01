@@ -9,11 +9,12 @@ module DisallowedLibrary
     []
   end
 
+  # Matches the whole name, like the SQL LIKE pattern Library.allowed_gem and
+  # Library.allowed_github build from the same list. A partial match here would
+  # list a library on the site but never build its docs, leaving its page on
+  # "being processed" forever.
   def wilcard_match?(name, disallowed_name)
-    return true if name == disallowed_name
-    return true if disallowed_name == "*"
-
-    regex = Regexp.new(disallowed_name.gsub("*", ".*"))
-    regex.match?(name)
+    pattern = Regexp.escape(disallowed_name).gsub("\\*", ".*")
+    Regexp.new("\\A#{pattern}\\z").match?(name)
   end
 end
