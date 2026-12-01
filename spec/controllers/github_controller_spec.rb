@@ -29,6 +29,18 @@ RSpec.describe GithubController, type: :controller do
       end
     end
 
+    context "with a search query" do
+      before do
+        11.times { |i| create(:github, name: "proj#{i}", owner: 'acme', versions: [ 'main' ]) }
+        create(:github, name: 'zeitwerk', owner: 'fxn', versions: [ 'main' ])
+      end
+
+      it "searches every project instead of the latest 10" do
+        get :index, params: { q: 'zeit' }
+        expect(assigns(:collection).map(&:name)).to contain_exactly('zeitwerk')
+      end
+    end
+
     context "without letter filter" do
       it "shows latest 10 projects" do
         get :index
