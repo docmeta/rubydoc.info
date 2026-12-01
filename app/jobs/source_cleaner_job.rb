@@ -39,6 +39,16 @@ class SourceCleanerJob < ApplicationJob
       class << yardoc
         def basepath=(bp) @basepath = bp end
         def basepath; @basepath end
+        def kept_files; @kept_files ||= [] end
+        # YARD validates --readme (and similar) paths against the current
+        # directory, not the library source, so record any that exist in the
+        # source to keep them. Return false so YARD never builds an
+        # ExtraFileObject here, which would also read from the current directory.
+        def extra_file_valid?(file, check_exists = true)
+          return false if file =~ %r{^(?:\.\./|/)}
+          kept_files << file if File.file?(File.join(basepath, file))
+          false
+        end
         def add_extra_files(*files)
           files.map! { |f| f.include?("*") ? Dir.glob(File.join(basepath, f)) : f }.flatten!
           files.each do |f|
@@ -60,6 +70,7 @@ class SourceCleanerJob < ApplicationJob
 
       exclude += yardoc.options[:files].map { |f| f.filename }
       exclude += yardoc.assets.keys
+      exclude += yardoc.kept_files
     end
 
     # make sure to keep relevant symlink targets
