@@ -47,6 +47,7 @@ end
 Rails.application.config.active_job.custom_serializers << LibraryVersionSerializer
 
 # Load YARD and copy templates to storage
+require Rails.root.join("lib", "yard", "safe_mode_template_guard")
 YARD::Server::Adapter.setup
 YARD::Templates::Engine.register_template_path(Rails.root.join("lib", "yard", "templates"))
 

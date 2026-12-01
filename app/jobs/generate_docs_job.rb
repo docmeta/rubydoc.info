@@ -88,8 +88,15 @@ class GenerateDocsJob < ApplicationJob
     root = File.realpath(library_version.source_path)
     Dir.glob(File.join(root, "**", "*"), File::FNM_DOTMATCH).each do |path|
       next unless File.symlink?(path)
-      target = File.expand_path(File.readlink(path), File.dirname(path))
-      File.delete(path) unless target.start_with?(root + File::SEPARATOR)
+      # Resolve the whole chain the way the kernel will when web opens the file.
+      # File.expand_path only collapses ".." textually, so "inner_link/../../.."
+      # passes a string check while resolving outside root.
+      target = begin
+        File.realpath(path)
+      rescue SystemCallError
+        nil
+      end
+      File.delete(path) unless target&.start_with?(root + File::SEPARATOR)
     end
   rescue Errno::ENOENT
   end
