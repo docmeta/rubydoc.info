@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/lsegal/yard.git
-  revision: d776b6b128ee9ed99f1e95137fdae65209e026f2
+  revision: a7059eff033a6fabfe822afddce03c138d78373d
   branch: main
   specs:
     yard (0.9.47)
