@@ -110,7 +110,7 @@ GEM
     connection_pool (3.0.3)
     crass (1.0.9)
     date (3.6.0)
-    debug (1.13.0)
+    debug (1.13.1)
       irb (~> 1.17)
       reline (>= 0.3.8)
     deep_merge (1.2.2)
@@ -310,7 +310,7 @@ GEM
       zeitwerk (~> 2.6)
     rainbow (3.1.1)
     rake (13.4.2)
-    rbs (4.3.0)
+    rbs (4.4.0)
       logger
       prism (>= 1.6.0)
       tsort
