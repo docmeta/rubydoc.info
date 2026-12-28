@@ -1,9 +1,9 @@
 GIT
   remote: https://github.com/lsegal/yard.git
-  revision: a7059eff033a6fabfe822afddce03c138d78373d
+  revision: edb7338605e556273a507fbfd3fda9921c429ff8
   branch: main
   specs:
-    yard (0.9.47)
+    yard (0.9.49)
 
 GEM
   remote: https://rubygems.org/
