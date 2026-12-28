@@ -8,7 +8,10 @@ GIT
 GEM
   remote: https://rubygems.org/
   specs:
-    RedCloth (4.3.4)
+    RedCloth (4.4.0)
+    RedCloth (4.4.0-arm64-darwin)
+    RedCloth (4.4.0-x64-mingw-ucrt)
+    RedCloth (4.4.0-x86_64-linux-gnu)
     action_text-trix (2.1.19)
       railties
     actioncable (8.1.4.1)
